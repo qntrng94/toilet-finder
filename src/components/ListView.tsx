@@ -152,9 +152,7 @@ export function ListView({
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-green-500"></span>
                   <span className="text-xs font-medium text-green-600">
-                    Geöffnet •{" "}
                     {toilet.is_free
                       ? "Kostenlos"
                       : `${toilet.price || "0.50"} €`}

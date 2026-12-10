@@ -30,7 +30,6 @@ export function AddToiletModal({
   // Sobald das Modal geöffnet wird, rufen wir die Standortdaten ab
   useEffect(() => {
     if (isOpen && navigator.geolocation) {
-      setGpsStatus("Standort wird ermittelt...");
       navigator.geolocation.getCurrentPosition(
         (position) => {
           setLatitude(position.coords.latitude);
@@ -89,7 +88,7 @@ export function AddToiletModal({
               Neue Toilette melden
             </h2>
             <p className="text-[11px] text-[#4A6B82] font-semibold mt-0.5">
-              {gpsStatus}
+              {gpsStatus || "Standort wird ermittelt..."}
             </p>
           </div>
           <button

@@ -1,7 +1,8 @@
 {
   "name": "toilet-finder",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Save Room – Toiletten-Finder: Web-App mit Karte, Filtern und Community-Meldungen (React, TypeScript, Leaflet, Supabase)",
   "type": "module",
   "scripts": {
     "dev": "vite",

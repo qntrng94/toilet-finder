@@ -1,73 +1,59 @@
-# React + TypeScript + Vite
+# Save Room – Toiletten-Finder
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Web-App, die öffentliche Toiletten in der Nähe auf einer Karte und in einer Liste zeigt – mit Filtern für kostenlos, barrierefrei und Wickeltisch. Nutzer können fehlende Toiletten melden und Störungen an bestehenden Toiletten kommentieren.
 
-Currently, two official plugins are available:
+**Live-Demo:** https://toilet-finder-woad.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Mein Abschlussprojekt aus dem Frontend-Bootcamp. Mobile-first gebaut, deshalb am besten auf dem Smartphone oder im schmalen Browserfenster ansehen.
 
-## React Compiler
+<!--
+Screenshots hier einfügen, z. B.:
+![Kartenansicht](docs/karte.png) ![Listenansicht](docs/liste.png)
+-->
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Funktionen
 
-## Expanding the ESLint configuration
+- **Karte** mit Markern, Popups und Suchfokus (Leaflet + OpenStreetMap)
+- **Ortssuche** per Adresse oder Stadt (Nominatim, mit Debounce)
+- **Liste** nach Entfernung zum Suchpunkt sortiert, mit Textsuche
+- **Filter:** kostenlos, barrierefrei, Wickeltisch (gelten für Karte und Liste)
+- **Favoriten**, lokal im Browser gespeichert
+- **Störungsmeldungen** zu einer Toilette; sie verschwinden nach 12 Stunden automatisch aus der Anzeige
+- **Neue Toilette melden** mit GPS-Standort; neue Einträge sind erst nach Freigabe sichtbar
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Wie die Daten fließen
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+1. Beim Start lädt die App alle freigegebenen Toiletten aus **Supabase** (PostgreSQL).
+2. Sucht der Nutzer einen Ort, in dem noch keine Daten vorliegen, fragt die App die **Overpass-API** (OpenStreetMap) ab.
+3. Die Treffer werden in Supabase zwischengespeichert. Dieselbe Gegend wird dadurch nur einmal extern abgefragt.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Tech-Stack
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+React 19 · TypeScript · Vite · Tailwind CSS 4 · Leaflet · Supabase · Deployment auf Vercel
+
+## Lokal starten
+
+Voraussetzung: Node.js 20.19 oder neuer.
+
+```bash
+git clone https://github.com/qntrng94/toilet-finder.git
+cd toilet-finder
+npm install
+cp .env.example .env   # Supabase-URL und Anon-Key eintragen
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Weitere Befehle: `npm run build` (Typecheck + Produktions-Build), `npm run lint`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Die Supabase-Tabelle `toilets` enthält u. a. `name`, `address`, `latitude`, `longitude`, `is_free`, `price`, `is_accessible`, `has_changing_table`, `comment`, `comment_created_at` und `is_approved`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Bekannte Grenzen und nächste Schritte
+
+- Keine Nutzerkonten; Favoriten liegen nur im lokalen Speicher des Browsers.
+- Öffnungszeiten werden noch nicht ausgewertet.
+- Es gibt noch keine automatisierten Tests.
+- Layout ist für Smartphones optimiert, nicht für große Bildschirme.
+
+## Datenquellen
+
+Kartendaten &copy; [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright) (ODbL).

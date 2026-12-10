@@ -30,6 +30,14 @@ function withEffectiveComment(toilet: Toilet): Toilet {
   return toilet;
 }
 
+// Ausschnitt der Overpass-Antwort, den die App tatsächlich nutzt
+interface OverpassElement {
+  id: number;
+  lat: number;
+  lon: number;
+  tags?: Record<string, string>;
+}
+
 async function fetchOverpassToilets(
   lat: number,
   lon: number,
@@ -62,9 +70,9 @@ async function fetchOverpassToilets(
       return [];
     }
 
-    const data = await response.json();
+    const data: { elements: OverpassElement[] } = await response.json();
 
-    return data.elements.map((el: any) => ({
+    return data.elements.map((el) => ({
       id: `osm-${el.id}`,
       name: el.tags?.name || "Öffentliche Toilette",
       address: el.tags?.["addr:street"]
@@ -79,7 +87,9 @@ async function fetchOverpassToilets(
       comment: null,
       comment_created_at: null,
       is_approved: true,
-    })) as Toilet[];
+      opening_hours: null,
+      created_at: new Date().toISOString(),
+    }));
   } catch (err) {
     console.error("Overpass Fehler:", err);
     return [];
@@ -105,10 +115,6 @@ async function saveToiletsToSupabase(newToilets: Toilet[]) {
 
   if (error) {
     console.error("Fehler beim Zwischenspeichern in Supabase:", error.message);
-  } else {
-    console.log(
-      `${payload.length} neue Toiletten dauerhaft in Supabase gespeichert`,
-    );
   }
 }
 
@@ -159,7 +165,6 @@ function App() {
       }
 
       if (data) {
-        console.log(`Toiletten geladen: ${data.length}`);
         setToilets(data as Toilet[]);
       }
     }
@@ -180,28 +185,22 @@ function App() {
       const alreadyCovered = toilets.some((t) => isNearby(t, lat, lon));
 
       if (alreadyCovered) {
-        console.log(
-          "Bereich bereits in Supabase abgedeckt — Overpass wird nicht angefragt",
-        );
         return;
       }
 
-      console.log("Keine Daten für diesen Bereich — frage Overpass an");
       const overpassToilets = await fetchOverpassToilets(lat, lon);
 
       if (overpassToilets.length === 0) {
-        console.log("Overpass hat ebenfalls keine Treffer geliefert");
         return;
       }
 
-      console.log(
-        `Overpass: ${overpassToilets.length} neue Toiletten gefunden`,
-      );
       setToilets((prev) => [...prev, ...overpassToilets]);
       saveToiletsToSupabase(overpassToilets);
     }
 
     fillGapIfNeeded();
+    // Läuft bewusst nur bei neuem Suchpunkt, nicht bei jeder Änderung von "toilets"
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapCenter]);
 
   // Meldung für eine bestehende Toilette speichern (Supabase + lokaler State)

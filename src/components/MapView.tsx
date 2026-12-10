@@ -10,6 +10,15 @@ interface MapViewProps {
   setMapCenter: (center: [number, number]) => void;
 }
 
+// Nutzereingaben (Name, Adresse, Meldungen) dürfen nie ungefiltert als HTML in Popups landen (XSS)
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 const createCustomIcon = (isFree: boolean) => {
   const bgColor = isFree ? "#4A6B82" : "#5B7C93";
   return L.divIcon({
@@ -58,6 +67,8 @@ export function MapView({
         leafletMap.current = null;
       }
     };
+    // Karte wird bewusst nur einmal beim Mounten angelegt
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -83,6 +94,8 @@ export function MapView({
     }, 1000);
 
     return () => clearTimeout(delayDebounceFn);
+    // setMapCenter ist stabil (State-Setter aus App), bewusst nicht in den Deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery]);
 
   useEffect(() => {
@@ -94,20 +107,20 @@ export function MapView({
     toilets.forEach((toilet) => {
       const priceBadge = toilet.is_free
         ? '<span style="background:#e6f4ea;color:#137333;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:bold;">Kostenlos</span>'
-        : `<span style="background:#fce8e6;color:#c5221f;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:bold;">${toilet.price || "0.50"} €</span>`;
+        : `<span style="background:#fce8e6;color:#c5221f;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:bold;">${escapeHtml(String(toilet.price || "0.50"))} €</span>`;
 
       const accessibilityBadge = toilet.is_accessible
         ? '<span style="background:#f3e8ff;color:#6b21a8;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:bold;margin-left:4px;">♿ Barrierefrei</span>'
         : "";
 
       const commentBox = toilet.comment
-        ? `<div style="background:#fffbeb;border:1px solid #fef3c7;color:#92400e;padding:6px;border-radius:8px;font-size:11px;margin-top:8px;">⚠️ ${toilet.comment}</div>`
+        ? `<div style="background:#fffbeb;border:1px solid #fef3c7;color:#92400e;padding:6px;border-radius:8px;font-size:11px;margin-top:8px;">⚠️ ${escapeHtml(toilet.comment)}</div>`
         : "";
 
       const popupContent = `
         <div style="font-family:sans-serif;padding:2px;min-width:160px;">
-          <h4 style="margin:0 0 4px 0;font-size:14px;font-weight:bold;color:#1f2937;">${toilet.name}</h4>
-          <p style="margin:0 0 8px 0;font-size:11px;color:#6b7280;">${toilet.address || "Keine Adresse"}</p>
+          <h4 style="margin:0 0 4px 0;font-size:14px;font-weight:bold;color:#1f2937;">${escapeHtml(toilet.name)}</h4>
+          <p style="margin:0 0 8px 0;font-size:11px;color:#6b7280;">${escapeHtml(toilet.address || "Keine Adresse")}</p>
           <div style="display:flex;align-items:center;gap:4px;">${priceBadge}${accessibilityBadge}</div>
           ${commentBox}
         </div>

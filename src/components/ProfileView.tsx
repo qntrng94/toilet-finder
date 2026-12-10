@@ -1,36 +1,44 @@
-import { User, Settings, MapPin, LogOut } from "lucide-react";
+import { Code2, Database, Map } from "lucide-react";
+
+const GITHUB_URL = "https://github.com/qntrng94/toilet-finder";
 
 export function ProfileView() {
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100/50 flex flex-col items-center text-center">
-        <div className="w-20 h-20 bg-[#4A6B82]/10 rounded-full flex items-center justify-center text-[#4A6B82] mb-3">
-          <User className="w-10 h-10" />
-        </div>
-        <h3 className="font-bold text-gray-800 text-lg">Quan Nguyen</h3>
-        <p className="text-xs text-gray-500 mt-0.5">Mitglied seit 2026</p>
+      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100/50 text-center">
+        <div className="text-4xl mb-2">🚽</div>
+        <h3 className="font-bold text-gray-800 text-lg">Save Room</h3>
+        <p className="text-xs text-gray-500 mt-0.5">
+          Öffentliche Toiletten finden – schnell und ohne Anmeldung
+        </p>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100/50 divide-y divide-gray-50 overflow-hidden">
-        <div className="px-4 py-3.5 flex items-center justify-between hover:bg-gray-50/50 transition">
-          <div className="flex items-center gap-3 text-sm text-gray-700 font-medium">
-            <MapPin className="w-4 h-4 text-gray-400" />
-            Eingetragene Toiletten
-          </div>
-          <span className="bg-[#4A6B82]/10 text-[#4A6B82] font-bold text-xs px-2.5 py-1 rounded-full">
-            0
-          </span>
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100/50 divide-y divide-gray-50 overflow-hidden text-sm text-gray-700">
+        <div className="px-4 py-3.5 flex items-start gap-3">
+          <Map className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+          <p>
+            Kartendaten &copy; OpenStreetMap-Mitwirkende. Toiletten stammen aus
+            OpenStreetMap und von Nutzern gemeldeten Einträgen.
+          </p>
         </div>
 
-        <button className="w-full px-4 py-3.5 flex items-center gap-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition font-medium">
-          <Settings className="w-4 h-4 text-gray-400" />
-          App-Einstellungen
-        </button>
+        <div className="px-4 py-3.5 flex items-start gap-3">
+          <Database className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+          <p>
+            Neue Einträge werden erst nach Prüfung sichtbar. Störungsmeldungen
+            verschwinden automatisch nach 12 Stunden.
+          </p>
+        </div>
 
-        <button className="w-full px-4 py-3.5 flex items-center gap-3 text-left text-sm text-red-600 hover:bg-red-50/50 transition font-medium">
-          <LogOut className="w-4 h-4 text-red-400" />
-          Abmelden
-        </button>
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-4 py-3.5 flex items-center gap-3 font-medium hover:bg-gray-50 transition"
+        >
+          <Code2 className="w-4 h-4 text-gray-400" />
+          Quellcode auf GitHub
+        </a>
       </div>
     </div>
   );

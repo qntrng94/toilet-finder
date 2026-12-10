@@ -5,12 +5,12 @@ export interface Toilet {
   latitude: number;
   longitude: number;
   is_free: boolean;
-  price: number | null;
+  price: string | number | null;
   is_accessible: boolean;
   has_changing_table: boolean;
   comment: string | null;
   comment_created_at: string | null;
   is_approved: boolean;
-  opening_hours: any;
+  opening_hours: Record<string, string> | null;
   created_at: string;
 }
