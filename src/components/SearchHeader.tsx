@@ -1,11 +1,4 @@
-import {
-  Search,
-  MapPin,
-  Clock,
-  Banknote,
-  Accessibility,
-  Baby,
-} from "lucide-react";
+import { Search, MapPin, Banknote, Accessibility, Baby } from "lucide-react";
 
 export interface ToiletFilters {
   free: boolean;
@@ -55,13 +48,6 @@ export function SearchHeader({
       </div>
 
       <div className="flex gap-2 mt-3 overflow-x-auto pb-1 scrollbar-none">
-        <button
-          className={`${pillBaseClass} bg-[#4A6B82] text-white hover:bg-[#3D5A6E]`}
-          title="Optisch, ohne echte Filterfunktion"
-        >
-          <Clock className="w-3.5 h-3.5" /> Jetzt geöffnet
-        </button>
-
         <button
           onClick={() => onToggleFilter("free")}
           className={`${pillBaseClass} ${filters.free ? pillActiveClass : pillInactiveClass}`}
